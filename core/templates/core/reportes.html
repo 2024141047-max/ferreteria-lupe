@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+{% block title %}Reportes{% endblock %}
+{% block content %}
+<h3 class="mb-3">Reportes de ventas</h3>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-bg-dark shadow-sm">
+            <div class="card-body">
+                <h6>Total vendido (histórico)</h6>
+                <h2>S/ {{ total_general }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Ventas por día (últimos 30 días)</h5>
+                <canvas id="chartVentasDia"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Top 5 productos más vendidos</h5>
+                <canvas id="chartTopProductos"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Pedidos por estado</h5>
+                <canvas id="chartEstados"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const ventasPorDia = {{ ventas_por_dia|safe }};
+new Chart(document.getElementById('chartVentasDia'), {
+    type: 'line',
+    data: {
+        labels: ventasPorDia.map(v => v.fecha),
+        datasets: [{ label: 'Ventas (S/)', data: ventasPorDia.map(v => v.total), borderColor: '#212529', tension: 0.3 }]
+    }
+});
+
+const topProductos = {{ top_productos|safe }};
+new Chart(document.getElementById('chartTopProductos'), {
+    type: 'bar',
+    data: {
+        labels: topProductos.map(p => p.producto__nombre),
+        datasets: [{ label: 'Unidades vendidas', data: topProductos.map(p => p.cantidad_vendida), backgroundColor: '#495057' }]
+    }
+});
+
+const estados = {{ pedidos_por_estado|safe }};
+new Chart(document.getElementById('chartEstados'), {
+    type: 'doughnut',
+    data: {
+        labels: estados.map(e => e.estado),
+        datasets: [{ data: estados.map(e => e.total), backgroundColor: ['#212529','#6c757d','#adb5bd','#dee2e6'] }]
+    }
+});
+</script>
+{% endblock %}

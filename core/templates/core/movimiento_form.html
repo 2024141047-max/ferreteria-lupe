@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% block title %}Registrar movimiento{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="mb-3">Registrar movimiento de inventario</h4>
+                <p class="text-muted small">Solo el Administrador puede registrar entradas, salidas y ajustes manuales de stock. Para ajustes usa un número negativo si el stock debe disminuir.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button class="btn btn-dark">Registrar</button>
+                    <a href="{% url 'movimientos' %}" class="btn btn-outline-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

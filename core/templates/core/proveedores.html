@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+{% block title %}Proveedores{% endblock %}
+{% block content %}
+<h3 class="mb-3">Proveedores</h3>
+<div class="row">
+    <div class="col-md-7">
+        <table class="table bg-white shadow-sm align-middle">
+            <thead>
+                <tr><th>Nombre</th><th>RUC</th><th>Contacto</th><th>Teléfono</th><th>Activo</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for prov in proveedores %}
+                <tr>
+                    <td>{{ prov.nombre }}</td>
+                    <td>{{ prov.ruc|default:"—" }}</td>
+                    <td>{{ prov.contacto|default:"—" }}</td>
+                    <td>{{ prov.telefono|default:"—" }}</td>
+                    <td>{% if prov.activo %}<span class="badge bg-success">Sí</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+                    <td>
+                        <a href="{% url 'editar_proveedor' prov.id %}" class="btn btn-sm btn-outline-dark">Editar</a>
+                        <a href="{% url 'eliminar_proveedor' prov.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar/desactivar este proveedor?')">Eliminar</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">Aún no hay proveedores registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Nuevo proveedor</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button class="btn btn-dark">Agregar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

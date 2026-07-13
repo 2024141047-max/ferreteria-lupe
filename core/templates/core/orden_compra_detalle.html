@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+{% block title %}Orden de compra #{{ orden.id }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Orden de compra #{{ orden.id }}</h3>
+    {% if orden.estado == 'PENDIENTE' %}<span class="badge bg-warning text-dark fs-6">Pendiente</span>
+    {% elif orden.estado == 'RECIBIDA' %}<span class="badge bg-success fs-6">Recibida</span>
+    {% else %}<span class="badge bg-secondary fs-6">Cancelada</span>{% endif %}
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <p class="mb-1"><strong>Proveedor:</strong> {{ orden.proveedor.nombre }}</p>
+        <p class="mb-1"><strong>Fecha:</strong> {{ orden.fecha|date:"d/m/Y H:i" }}</p>
+        {% if orden.fecha_recepcion %}<p class="mb-1"><strong>Fecha de recepción:</strong> {{ orden.fecha_recepcion|date:"d/m/Y H:i" }}</p>{% endif %}
+        {% if orden.notas %}<p class="mb-1"><strong>Notas:</strong> {{ orden.notas }}</p>{% endif %}
+        <p class="mb-0"><strong>Creada por:</strong> {{ orden.creado_por|default:"—" }}</p>
+    </div>
+</div>
+
+<table class="table bg-white shadow-sm">
+    <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead>
+    <tbody>
+        {% for detalle in orden.detalles.all %}
+        <tr>
+            <td>{{ detalle.producto.nombre }}</td>
+            <td>{{ detalle.cantidad }}</td>
+            <td>S/ {{ detalle.precio_unitario }}</td>
+            <td>S/ {{ detalle.subtotal }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr><th colspan="3" class="text-end">Total</th><th>S/ {{ orden.total }}</th></tr>
+    </tfoot>
+</table>
+
+{% if orden.estado == 'PENDIENTE' %}
+<form method="post" action="{% url 'recibir_orden_compra' orden.id %}" class="d-inline" onsubmit="return confirm('¿Confirmar recepción? Esto incrementará el stock de los productos.')">
+    {% csrf_token %}
+    <button class="btn btn-success"><i class="bi bi-box-arrow-in-down"></i> Marcar como recibida</button>
+</form>
+<form method="post" action="{% url 'cancelar_orden_compra' orden.id %}" class="d-inline" onsubmit="return confirm('¿Cancelar esta orden de compra?')">
+    {% csrf_token %}
+    <button class="btn btn-outline-danger">Cancelar orden</button>
+</form>
+{% endif %}
+
+<a href="{% url 'ordenes_compra' %}" class="btn btn-outline-secondary">Volver</a>
+{% endblock %}

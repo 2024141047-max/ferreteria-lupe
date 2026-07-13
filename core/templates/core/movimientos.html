@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+{% block title %}Movimientos de inventario{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Movimientos de inventario</h3>
+    <a href="{% url 'registrar_movimiento' %}" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Registrar movimiento</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="producto" class="form-select" onchange="this.form.submit()">
+            <option value="">Todos los productos</option>
+            {% for prod in productos %}
+            <option value="{{ prod.id }}" {% if producto_id == prod.id|stringformat:"s" %}selected{% endif %}>{{ prod.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</form>
+
+<table class="table bg-white shadow-sm align-middle">
+    <thead>
+        <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Stock resultante</th><th>Motivo</th><th>Usuario</th></tr>
+    </thead>
+    <tbody>
+        {% for mov in movimientos %}
+        <tr>
+            <td>{{ mov.fecha|date:"d/m/Y H:i" }}</td>
+            <td>{{ mov.producto.nombre }}</td>
+            <td>
+                {% if mov.tipo == 'ENTRADA' %}<span class="badge bg-success">Entrada</span>
+                {% elif mov.tipo == 'SALIDA' %}<span class="badge bg-danger">Salida</span>
+                {% else %}<span class="badge bg-info text-dark">Ajuste</span>{% endif %}
+            </td>
+            <td>{{ mov.cantidad }}</td>
+            <td>{{ mov.stock_resultante }}</td>
+            <td>{{ mov.motivo|default:"—" }}</td>
+            <td>{{ mov.usuario|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted">No hay movimientos registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

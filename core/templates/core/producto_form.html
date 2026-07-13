@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ accion }} producto{% endblock %}
+{% block content %}
+<h3 class="mb-3">{{ accion }} producto</h3>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-dark">Guardar</button>
+            <a href="{% url 'productos_admin' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

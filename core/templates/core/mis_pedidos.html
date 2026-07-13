@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+{% block title %}Mis pedidos{% endblock %}
+{% block content %}
+<h3 class="mb-3">Mis pedidos</h3>
+<table class="table bg-white shadow-sm">
+    <thead><tr><th>#</th><th>Fecha</th><th>Estado</th><th>Total</th><th>Detalle</th></tr></thead>
+    <tbody>
+        {% for pedido in pedidos %}
+        <tr>
+            <td>{{ pedido.id }}</td>
+            <td>{{ pedido.fecha|date:"d/m/Y H:i" }}</td>
+            <td><span class="badge bg-info text-dark">{{ pedido.get_estado_display }}</span></td>
+            <td>S/ {{ pedido.total }}</td>
+            <td>
+                <ul class="list-unstyled mb-0 small">
+                {% for d in pedido.detalles.all %}
+                    <li>{{ d.cantidad }} x {{ d.producto.nombre }}</li>
+                {% endfor %}
+                </ul>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted">Aún no tienes pedidos.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
